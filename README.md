@@ -91,8 +91,8 @@
 
 ```bash
 # 1. Clone the repository
-git clone [https://github.com/Nabeehashahid1234/Mechverse-arena.git](https://github.com/Nabeehashahid1234/Mechverse-arena.git)
+git clone https://github.com/Nabeehashahid1234/Mechverse-arena.git
 cd Mechverse-arena
 
 # 2. Launch the frontend locally
-npx serve .
+npx serve frontend
