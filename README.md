@@ -2,7 +2,7 @@
   <img src="https://capsule-render.vercel.app/api?type=waving&color=0:080b10,50:0f172a,100:0284c7&height=230&section=header&text=MECHVERSE%20ARENA&fontSize=52&fontColor=f8fafc&fontAlignY=38&desc=Decentralized%20Humanoid%20Robot%20Combat%20League%20on%20Ethereum%20Sepolia&descSize=17&descAlignY=58&descColor=7dd3fc" width="100%" alt="MECHVERSE ARENA Banner" />
 
   <p align="center">
-    <a href="https://mechverse-dapp.netlify.app/">
+    <a href="https://mechverse-arena.vercel.app/">
       <img src="https://img.shields.io/badge/LIVE_ARENA-PLAY_NOW-38bdf8?style=for-the-badge&logo=vercel&logoColor=080b10" alt="Live Demo" />
     </a>
     <a href="https://sepolia.etherscan.io/address/0x099f084A39cf3901B05A4EE41bc904E9d1f51025">
@@ -95,4 +95,4 @@ git clone [https://github.com/Nabeehashahid1234/Mechverse-arena.git](https://git
 cd Mechverse-arena
 
 # 2. Launch the frontend locally
-npx serve frontend
+npx serve .
