@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080b10" />
+    <title>MECHVERSE — Steel Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="MECHVERSE home">
+        <svg
+          class="brand-emblem"
+          viewBox="0 0 44 32"
+          width="40"
+          height="30"
+          aria-hidden="true"
+        >
+          <!-- Left Armor Pillar -->
+          <path
+            d="M2 28L7 4h6.5L19 17.5 15.2 24 10.6 12.5 7.8 28H2z"
+            fill="#f8fafc"
+          />
+          <!-- Precision V-Core Slash -->
+          <path
+            d="M16.5 4h5.6l4.9 13.2L31.9 4h5.6L28.8 28h-3.6L16.5 4z"
+            fill="#38bdf8"
+          />
+          <!-- Right Armor Pillar -->
+          <path
+            d="M36.2 28L33.4 12.5 29.8 21.5 26.5 14.5 30.5 4H37l5 24h-5.8z"
+            fill="#94a3b8"
+          />
+        </svg>
+        <span class="brand-text">MECH<strong>VERSE</strong></span>
+      </a>
+
+      <div class="wallet-strip">
+        <span class="pill-badge"
+          ><span>WALLET</span><b id="mechBalance">0 MECH</b
+          ><i class="balance-win-pop" hidden>+90 MECH</i></span
+        >
+        <span class="pill-badge"
+          ><span>VAULT</span><b id="vaultBalanceHeader">— MECH</b></span
+        >
+        <button
+          type="button"
+          id="fundVaultBtn"
+          class="btn-chip btn-amber"
+          hidden
+        >
+          + Fund Vault (100)
+        </button>
+        <button
+          type="button"
+          id="claimTokensBtn"
+          class="btn-chip btn-emerald"
+          hidden
+        >
+          Claim 1,000 MECH
+        </button>
+        <button
+          type="button"
+          id="connectWalletBtn"
+          class="btn-chip btn-primary"
+        >
+          Connect MetaMask
+        </button>
+
+        <!-- Hidden elements preserved for script.js compatibility -->
+        <span id="walletTelemetry" class="visually-hidden"
+          ><span id="walletNetwork"></span><span id="walletAddress"></span
+        ></span>
+        <span id="walletStatus" class="visually-hidden"></span>
+        <span id="lobbyBalance" class="visually-hidden"></span>
+        <span id="vaultStatus" class="visually-hidden"></span>
+      </div>
+    </header>
+
+    <main>
+      <section
+        id="lobbyScreen"
+        class="screen lobby-screen"
+        aria-labelledby="lobbyTitle"
+      >
+        <div class="hero-header">
+          <span class="hero-tag"
+            ><span></span>SEPOLIA TESTNET · EXOSKELETON COMBAT LEAGUE<span
+            ></span
+          ></span>
+          <h1 id="lobbyTitle" class="hero-title" data-text="MECHVERSE ARENA">
+            MECHVERSE <span>ARENA</span>
+          </h1>
+        </div>
+
+        <!-- Hidden arena info preserved for script.js -->
+        <section
+          id="arenaDeploymentPanel"
+          class="visually-hidden"
+          aria-hidden="true"
+        >
+          <code id="deployedArenaAddress"></code>
+          <button
+            type="button"
+            id="copyDeployedArenaAddressBtn"
+            tabindex="-1"
+          ></button>
+          <p id="deploymentStatus"></p>
+        </section>
+
+        <div class="versus-stage">
+          <!-- Player 1 Card -->
+          <article class="mech-card p1-card">
+            <div class="card-header">
+              <span class="side-pill cyan">PLAYER 1</span>
+              <select
+                id="robotSelect"
+                class="mech-select"
+                aria-label="Select your Mech"
+              ></select>
+            </div>
+            <div id="playerFighter" class="mech-showcase"></div>
+            <div id="mintMechAction" class="mint-row" hidden>
+              <button type="button" id="mintMechBtn" class="btn-chip btn-cyan">
+                ⚡ Mint Chrome Mech NFT (50 MECH)
+              </button>
+            </div>
+          </article>
+
+          <div class="vs-divider" aria-hidden="true">VS</div>
+
+          <!-- Player 2 Card -->
+          <article class="mech-card p2-card">
+            <div class="card-header">
+              <span class="side-pill gold">PLAYER 2</span>
+              <div
+                id="opponentModeSwitch"
+                class="segmented-control"
+                role="group"
+                aria-label="Opponent mode"
+              >
+                <button
+                  type="button"
+                  class="seg-btn selected"
+                  data-opponent="ai"
+                  aria-pressed="true"
+                >
+                  AI Bot
+                </button>
+                <button
+                  type="button"
+                  class="seg-btn"
+                  data-opponent="player"
+                  aria-pressed="false"
+                >
+                  2P Keyboard
+                </button>
+              </div>
+            </div>
+            <div id="opponentFighter" class="mech-showcase"></div>
+            <div
+              id="p2KeyboardHints"
+              class="visually-hidden"
+              aria-hidden="true"
+            ></div>
+          </article>
+        </div>
+
+        <section id="battleRecoveryPanel" class="recovery-bar" hidden>
+          <div id="activeBattleCard" class="recovery-inner" hidden>
+            <span id="activeBattleStatus"></span>
+            <button
+              type="button"
+              id="cancelActiveBattleBtn"
+              class="btn-chip btn-danger"
+              hidden
+            >
+              Cancel &amp; Refund 20 MECH
+            </button>
+            <button
+              type="button"
+              id="expireSoloBattleBtn"
+              class="btn-chip btn-danger"
+              hidden
+            >
+              Unlock Mech
+            </button>
+          </div>
+        </section>
+
+        <div class="control-dock">
+          <div class="dock-left">
+            <div
+              class="segmented-control large"
+              role="group"
+              aria-label="Match mode"
+            >
+              <button
+                type="button"
+                class="seg-btn entry-option selected"
+                data-entry="free"
+                aria-pressed="true"
+              >
+                Free Practice
+              </button>
+              <button
+                type="button"
+                class="seg-btn entry-option"
+                data-entry="stake"
+                aria-pressed="false"
+              >
+                20 MECH Stake → Win 90 MECH
+              </button>
+            </div>
+            <span id="entryDescription" class="dock-sub"
+              >Practice mode · No tokens required</span
+            >
+          </div>
+
+          <button type="button" id="enterArenaBtn" class="btn-launch">
+            ENTER ARENA <span>→</span>
+          </button>
+        </div>
+
+        <div id="escrowBreakdown" class="payout-strip" hidden>
+          <div id="escrowMath" class="payout-math">
+            <span>Stake: <b>20 MECH</b></span>
+            <span>+</span>
+            <span>Arena Bonus: <b>70 MECH</b></span>
+            <span>=</span>
+            <strong class="highlight">Winner Payout: 90 MECH</strong>
+          </div>
+        </div>
+
+        <ol id="stakeTracker" class="steps-strip" hidden>
+          <li data-stake-step="1">1. Approve 20 MECH</li>
+          <li data-stake-step="2">2. Lock Stake</li>
+          <li data-stake-step="3">3. Fight &amp; Claim 90 MECH</li>
+        </ol>
+
+        <p
+          id="statusBanner"
+          class="status-line"
+          role="status"
+          aria-live="polite"
+        >
+          Connecting to Sepolia…
+        </p>
+      </section>
+
+      <!-- Live Fight Arena Screen -->
+      <section
+        id="arenaScreen"
+        class="screen arena-screen"
+        hidden
+        aria-label="Robot fight arena"
+      >
+        <header class="fight-hud">
+          <div class="hud-fighter hud-left">
+            <div class="hud-portrait portrait-cyan">P1</div>
+            <div class="hud-info">
+              <b id="hudNameA">TITAN-X</b><small id="hudMetaA">PLAYER 1</small>
+              <div class="bar-row">
+                <span>HP</span>
+                <div class="bar-track">
+                  <i id="hpTrailA" class="hp-trail"></i
+                  ><i id="hpBarA" class="hp-fill"></i>
+                </div>
+              </div>
+              <div class="bar-row energy-row">
+                <span>SP</span>
+                <div class="bar-track">
+                  <i id="energyBarA" class="energy-fill"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hud-center">
+            <div id="roundStatus" class="round-badge">ROUND 1</div>
+            <div id="chainPotBadge" class="chain-pot-badge" hidden>
+              POT: 90 MECH
+            </div>
+            <div id="matchTimer" class="fight-clock">0:99</div>
+            <button type="button" id="exitArenaBtn" class="exit-button">
+              ← LOBBY
+            </button>
+            <div id="fightWallet" class="fight-wallet">SEPOLIA</div>
+          </div>
+          <div class="hud-fighter hud-right">
+            <div class="hud-info">
+              <b id="hudNameB">BIOWAR</b><small id="hudMetaB">AI BOT</small>
+              <div class="bar-row">
+                <span>HP</span>
+                <div class="bar-track">
+                  <i id="hpTrailB" class="hp-trail"></i
+                  ><i id="hpBarB" class="hp-fill"></i>
+                </div>
+              </div>
+              <div class="bar-row energy-row">
+                <span>SP</span>
+                <div class="bar-track">
+                  <i id="energyBarB" class="energy-fill"></i>
+                </div>
+              </div>
+            </div>
+            <div class="hud-portrait portrait-orange">P2</div>
+          </div>
+          <div class="arena-balance-row">
+            <span class="pill-badge" id="arenaWalletPill"
+              ><span>WALLET</span><b id="arenaMechBalance">0 MECH</b
+              ><i class="balance-win-pop" hidden>+90 MECH</i></span
+            >
+            <span class="pill-badge"
+              ><span>VAULT</span><b id="arenaVaultBalance">— MECH</b></span
+            >
+          </div>
+        </header>
+
+        <div class="fight-stage">
+          <canvas
+            id="fightCanvas"
+            tabindex="0"
+            aria-label="Live robot fight animation"
+          ></canvas>
+          <div id="koFlash" class="ko-flash" aria-hidden="true">K.O.!</div>
+          <div id="damageLayer" class="damage-layer" aria-hidden="true"></div>
+          <div id="resultOverlay" class="result-overlay" hidden>
+            <div class="result-card">
+              <p id="resultKicker" class="eyebrow">FIGHT COMPLETE</p>
+              <h2 id="resultTitle">K.O.!</h2>
+              <p id="resultSubtitle">THE ARENA HAS A WINNER</p>
+              <div id="rewardLine" class="reward-line">
+                +90 <small>MECH</small>
+              </div>
+              <p id="balanceBreakdown" class="balance-breakdown" hidden></p>
+              <p id="rewardNote" class="reward-note"></p>
+              <button
+                type="button"
+                id="settleSoloBtn"
+                class="btn-launch"
+                hidden
+              >
+                Claim +90 MECH On-Chain
+              </button>
+              <button type="button" id="playAgainBtn" class="btn-launch">
+                Play Again ↻
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="fight-controls">
+          <div class="control-group">
+            <div class="move-pad">
+              <button type="button" data-control="a-left">←</button>
+              <button type="button" data-control="a-right">→</button>
+            </div>
+            <span class="control-caption"
+              ><b>P1</b
+              ><small>A/D · W DASH · F PUNCH · G BLOCK · H PLASMA</small></span
+            >
+            <div class="action-buttons">
+              <button type="button" data-action="a-punch">
+                PUNCH <kbd>F</kbd>
+              </button>
+              <button type="button" data-action="a-block">
+                BLOCK <kbd>G</kbd>
+              </button>
+              <button type="button" data-action="a-special">
+                PLASMA <kbd>H</kbd>
+              </button>
+            </div>
+          </div>
+          <div class="arena-callout" id="fightStatus">FIGHT!</div>
+          <div class="control-group control-group-right">
+            <div class="action-buttons">
+              <button type="button" data-action="b-punch">
+                PUNCH <kbd>U</kbd>
+              </button>
+              <button type="button" data-action="b-block">
+                BLOCK <kbd>I</kbd>
+              </button>
+              <button type="button" data-action="b-special">
+                PLASMA <kbd>O</kbd>
+              </button>
+            </div>
+            <span class="control-caption"
+              ><b>P2</b
+              ><small>←/→ · ↑ DASH · U PUNCH · I BLOCK · O PLASMA</small></span
+            >
+            <div class="move-pad">
+              <button type="button" data-control="b-left">←</button>
+              <button type="button" data-control="b-right">→</button>
+            </div>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
